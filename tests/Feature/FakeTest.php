@@ -4,43 +4,43 @@ declare(strict_types=1);
 
 namespace Fga\Laravel\Tests\Feature;
 
-use Fga\Laravel\Facades\Fga;
+use Fga;
+use Fga\Laravel\Facades\Fga as FgaFacade;
 use Fga\Laravel\Tests\Fixtures\Document;
 use Fga\Laravel\Tests\Fixtures\User;
 use Fga\Laravel\Tests\TestCase;
-use Fga\ObjectRef;
 use Illuminate\Support\Facades\Gate;
 
 final class FakeTest extends TestCase
 {
-    public function testItChecksModelsThroughTheFakeChecker(): void
+    public function testItEvaluatesModelsThroughTheFakeEvaluator(): void
     {
         $user = new User(['id' => 'alice']);
         $document = new Document(['id' => 'doc-1']);
 
-        $fake = Fga::fake();
-        $fake->allow($user->fgaObject(), 'can_read', $document->fgaObject());
+        $fake = FgaFacade::fake();
+        $fake->allow($user->fgaSubject(), Fga\Action\of('can_read'), $document->fgaResource());
 
-        self::assertTrue(Fga::check($user, 'can_read', $document));
-        $fake->assertChecked($user->fgaObject(), 'can_read', $document->fgaObject());
+        self::assertTrue(FgaFacade::allows($user, 'can_read', $document));
+        $fake->assertEvaluated($user->fgaSubject(), Fga\Action\of('can_read'), $document->fgaResource());
     }
 
-    public function testItAcceptsObjectReferences(): void
+    public function testItAcceptsEntityObjects(): void
     {
-        $alice = ObjectRef\of('user', 'alice');
-        $document = ObjectRef\of('document', 'doc-1');
+        $alice = Fga\Subject\of('user', 'alice');
+        $document = Fga\Resource\of('document', 'doc-1');
 
-        Fga::fake()->allow($alice, 'can_read', $document);
+        FgaFacade::fake()->allow($alice, Fga\Action\of('can_read'), $document);
 
-        self::assertTrue(Fga::check($alice, 'can_read', $document));
+        self::assertTrue(FgaFacade::allows($alice, 'can_read', $document));
     }
 
-    public function testTheRegisteredGateUsesTheFakeChecker(): void
+    public function testTheRegisteredGateUsesTheFakeEvaluator(): void
     {
         $user = new User(['id' => 'alice']);
         $document = new Document(['id' => 'doc-1']);
 
-        Fga::fake()->allow($user->fgaObject(), 'can_read', $document->fgaObject());
+        FgaFacade::fake()->allow($user->fgaSubject(), Fga\Action\of('can_read'), $document->fgaResource());
 
         self::assertTrue(Gate::forUser($user)->allows('can_read', $document));
     }

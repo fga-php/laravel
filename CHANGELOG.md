@@ -4,6 +4,43 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-07
+
+### Changed
+
+- Consume `fga-php/fga` `0.3.0` and its `Fga\Evaluator` contract.
+- Replace `Fga::check()`/`Fga::checkBulk()` with `Fga::evaluate()`/
+  `Fga::evaluateAll()` and add `Fga::allows()` for boolean gate and policy use.
+- Replace `Fga::listObjects()`/`Fga::listSubjects()` with
+  `Fga::searchResources()`/`Fga::searchSubjects()`.
+- Add `Fga::evaluation()` for batch construction and `Fga::searchActions()`.
+- Bind the optional capability contracts (`SubjectSearcher`, `ResourceSearcher`,
+  `ActionSearcher`, `Explainer`, `Expander`, `AccessFilter`) in the container.
+- Replace `HasFgaIdentity::fgaObject()` with `fgaSubject()` and `fgaResource()`.
+- Make `accessibleBy()` fall back to `Fga\ResourceSearcher` when the driver does
+  not implement `Fga\AccessFilter`.
+- Rename the list commands to `fga:search-resources` and
+  `fga:search-subjects`; replace `--after` with `--cursor`.
+- Rename the fake from `FakeChecker` to `FakeEvaluator`.
+- Add `EntityResolver` for model and string entity conversion.
+
+### Breaking
+
+The public API is a clean break. There are no aliases or method shims.
+
+| Before | After |
+|---|---|
+| `Fga::checker()` | `Fga::driver()` |
+| `Fga::check(...)` | `Fga::allows(...)` or `Fga::evaluate(...)` |
+| `Fga::checkBulk(...)` | `Fga::evaluateAll(...)` |
+| `Fga::listObjects(...)` | `Fga::searchResources(...)` |
+| `Fga::listSubjects(...)` | `Fga::searchSubjects(...)` |
+| `fga:list-objects` | `fga:search-resources` |
+| `fga:list-subjects` | `fga:search-subjects` |
+| `--after` | `--cursor` |
+| `HasFgaIdentity::fgaObject()` | `fgaSubject()` / `fgaResource()` |
+| `Fga\Testing\FakeChecker` | `Fga\Testing\FakeEvaluator` |
+
 ## [0.1.0] - 2026-12-07
 
 ### Added

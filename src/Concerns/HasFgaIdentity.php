@@ -5,8 +5,13 @@ declare(strict_types=1);
 namespace Fga\Laravel\Concerns;
 
 use Fga;
+use Fga\AccessFilter;
+use Fga\Exception\UnsupportedOperation;
 use Fga\Laravel\FgaManager;
-use Fga\ObjectRef\ObjectRef;
+use Fga\Page\PageRequest;
+use Fga\Resource\Resource;
+use Fga\ResourceSearcher;
+use Fga\Subject\Subject;
 use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -24,9 +29,14 @@ use function sprintf;
  */
 trait HasFgaIdentity
 {
-    public function fgaObject(): ObjectRef
+    public function fgaSubject(): Subject
     {
-        return Fga\ObjectRef\of($this->fgaType(), (string) $this->getKey());
+        return Fga\Subject\of($this->fgaType(), (string) $this->getKey());
+    }
+
+    public function fgaResource(): Resource
+    {
+        return Fga\Resource\of($this->fgaType(), (string) $this->getKey());
     }
 
     public function fgaType(): string
@@ -40,13 +50,49 @@ trait HasFgaIdentity
      */
     public function scopeAccessibleBy(
         Builder $query,
-        Authenticatable|Model|ObjectRef|string $subject,
-        string $relation,
+        Authenticatable|Model|Subject|string $subject,
+        string $action,
     ): Builder {
-        $set = app(FgaManager::class)->accessSet($subject, $relation, $this->fgaType());
+        $manager = app(FgaManager::class);
+        $evaluator = $manager->driver();
+        $resolvedSubject = $manager->subject($subject);
+        $resolvedAction = $manager->action($action);
+        $resourceType = Fga\Resource\type($this->fgaType());
         $model = $query->getModel();
         $column = $model->qualifyColumn($model->getKeyName());
 
-        return $query->whereRaw(DB::raw(sprintf('%s::text IN (%s)', $column, $set->sql)), $set->bindings);
+        if ($evaluator instanceof AccessFilter) {
+            $set = $evaluator->accessSet($resolvedSubject, $resolvedAction, $resourceType);
+
+            return $query->whereRaw(DB::raw(sprintf('%s::text IN (%s)', $column, $set->sql)), $set->bindings);
+        }
+
+        if ($evaluator instanceof ResourceSearcher) {
+            $ids = [];
+            $page = null;
+
+            do {
+                $result = $evaluator->searchResources(Fga\Search\resource_request(
+                    $resolvedSubject,
+                    $resolvedAction,
+                    $resourceType,
+                    page: $page,
+                ));
+
+                foreach ($result->results as $resource) {
+                    $ids[] = $resource->id;
+                }
+
+                $next = $result->page?->nextCursor;
+                $page = $next !== null && $next !== '' ? new PageRequest(cursor: $next) : null;
+            } while ($page !== null);
+
+            return $query->whereIn($column, $ids);
+        }
+
+        throw UnsupportedOperation::create(
+            'accessibleBy',
+            $evaluator::class . ' implements neither Fga\\AccessFilter nor Fga\\ResourceSearcher.',
+        );
     }
 }

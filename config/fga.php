@@ -16,7 +16,7 @@ return [
     'drivers' => [],
 
     /*
-     | Gate abilities mapped to FGA relations. For example:
+     | Gate abilities mapped to FGA actions. For example:
      | 'can_read' => 'can_read' makes `@can('can_read', $document)` work.
      */
     'gates' => [],

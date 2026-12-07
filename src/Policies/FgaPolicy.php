@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Fga\Laravel\Policies;
 
 use Fga\Laravel\FgaManager;
-use Fga\ObjectRef\ObjectRef;
+use Fga\Resource\Resource;
 use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Database\Eloquent\Model;
 
@@ -23,8 +23,8 @@ use function app;
  */
 abstract class FgaPolicy
 {
-    protected function allows(Authenticatable $user, string $relation, Model|ObjectRef $object): bool
+    protected function allows(Authenticatable $user, string $action, Model|Resource $resource): bool
     {
-        return app(FgaManager::class)->check($user, $relation, $object);
+        return app(FgaManager::class)->allows($user, $action, $resource);
     }
 }

@@ -8,7 +8,7 @@ This package provides the backend-neutral Laravel layer:
 - `HasFgaIdentity` for Eloquent models;
 - an `FgaPolicy` base class;
 - config-driven gates;
-- generic Artisan commands for checks, explanations, and lists.
+- generic Artisan commands for evaluations, explanations, and searches.
 
 Install a driver package for the actual authorization backend. For example,
 [`fga-php/melange-laravel`](https://github.com/fga-php/melange-laravel) adds the
@@ -64,7 +64,7 @@ driver's factory:
 ],
 ```
 
-`Fga::driver('main')` resolves that entry. `Fga::checker()` resolves the default
+`Fga::driver('main')` resolves that entry. `Fga::driver()` resolves the default
 driver.
 
 ## Usage
@@ -74,14 +74,57 @@ driver.
 ```php
 use Fga\Laravel\Facades\Fga;
 
-Fga::check($user, 'can_read', $document);
-Fga::check($user, 'can_read', 'document:123');
-Fga::check('user:alice', 'can_read', $document);
+Fga::allows($user, 'can_read', $document);
+Fga::allows($user, 'can_read', 'document:123');
+Fga::allows('user:alice', 'can_read', $document);
+
+$decision = Fga::evaluate($user, 'can_read', $document);
+
+$result = Fga::searchResources(
+    $user,
+    'can_read',
+    'document',
+    page: Fga\Page\request(limit: 50),
+);
+
+$trace = Fga::explain($user, 'can_read', $document);
+$tree = Fga::expand($document, 'can_read');
+$set = Fga::accessSet($user, 'can_read', 'document');
 ```
 
-Models, `Fga\ObjectRef\ObjectRef` instances, and `"type:id"` strings are accepted
-on both sides of the check. A denied permission returns `false`; backend errors
-throw typed exceptions from `Fga\Exception\FgaException`.
+Models, `Fga\Subject\Subject`, `Fga\Resource\Resource`, and `"type:id"` strings
+are accepted where the entity type allows them. A denied permission returns
+`false`; backend errors throw typed exceptions from `Fga\Exception\FgaException`.
+
+### Batch evaluations
+
+```php
+$result = Fga::evaluateAll(
+    [
+        Fga::evaluation($user, 'can_read', $document),
+        Fga::evaluation($user, 'can_write', $document),
+    ],
+    semantic: Fga\Evaluation\EvaluationsSemantic::DenyOnFirstDeny,
+);
+```
+
+### Contextual tuples
+
+```php
+Fga::evaluate(
+    $user,
+    'can_read',
+    $document,
+    options: Fga\Options\of(
+        contextualTuples: [
+            Fga\Options\contextual_tuple($user, 'editor', $document),
+        ],
+    ),
+);
+```
+
+Drivers that do not support contextual tuples throw
+`Fga\Exception\UnsupportedOperation`.
 
 ### Model identity
 
@@ -95,7 +138,18 @@ final class Document extends Model
 ```
 
 The trait maps `Document` to the `document` type and the primary key to the
-object ID. Override `fgaType()` when the type name differs.
+resource ID. Override `fgaType()` when the type name differs.
+
+The trait also provides `fgaSubject()` and `fgaResource()`, plus an access-filtered
+query scope:
+
+```php
+Document::query()->accessibleBy($user, 'can_read')->latest()->get();
+```
+
+With an evaluator that implements `Fga\AccessFilter`, the scope uses the driver's
+SQL pushdown. Otherwise, it falls back to `Fga\ResourceSearcher` and a `whereIn`
+query.
 
 ### Policies
 
@@ -108,94 +162,60 @@ final class DocumentPolicy extends FgaPolicy
     {
         return $this->allows($user, 'can_read', $document);
     }
-
-    public function update(User $user, Document $document): bool
-    {
-        return $this->allows($user, 'can_write', $document);
-    }
 }
 ```
 
 ### Gates
 
-```php
-'gates' => [
-    'can_read' => 'can_read',
-],
-```
-
-```blade
-@can('can_read', $document)
-    ...
-@endcan
-```
-
-### Filtering queries
-
-Drivers that implement `Fga\AccessFilter` can embed the accessible objects in a
-query:
+Every entry in `fga.gates` registers a Laravel gate that delegates to the
+configured driver:
 
 ```php
-$documents = Document::query()
-    ->accessibleBy($user, 'can_read')
-    ->latest()
-    ->paginate();
+Gate::forUser($user)->allows('can_read', $document);
 ```
 
-### Bulk checks
+### Artisan commands
+
+```bash
+php artisan fga:check user:alice can_read document:123
+php artisan fga:explain user:alice can_read document:123
+php artisan fga:search-resources user:alice can_read document
+php artisan fga:search-subjects document:123 can_read user
+```
+
+`--limit` and `--cursor` control pagination on the search commands.
+
+### Testing
 
 ```php
-use Fga\Check;
-use Fga\Laravel\Facades\Fga;
+$fake = Fga::fake()
+    ->allow(
+        Fga\Subject\of('user', 'alice'),
+        Fga\Action\of('can_read'),
+        Fga\Resource\of('document', '123'),
+    );
 
-$results = Fga::checkBulk([
-    Check\request($user->fgaObject(), 'can_read', $document->fgaObject()),
-    Check\request($user->fgaObject(), 'can_write', $document->fgaObject()),
-]);
+$fake->assertEvaluated(
+    Fga\Subject\of('user', 'alice'),
+    Fga\Action\of('can_read'),
+    Fga\Resource\of('document', '123'),
+);
 ```
 
-### Explain and list
-
-```php
-use Fga\Page;
-use Fga\Laravel\Facades\Fga;
-
-$trace = Fga::explain($user, 'can_read', $document);
-$tree = Fga::expand($document, 'viewer');
-$page = Fga::listObjects($user, 'can_read', 'document', Page\of(50));
-```
+`Fga::fake()` replaces the default driver and returns `Fga\Testing\FakeEvaluator`,
+which implements every capability contract.
 
 ### Custom drivers
 
 ```php
 use Fga\Laravel\Facades\Fga;
 
-Fga::extend('custom', static fn (Application $app, array $config): Checker => new CustomChecker($config));
+Fga::extend('custom', static fn($app, array $config): Fga\Evaluator => /* ... */);
 ```
 
-## Commands
-
-| Command | Description |
-| --- | --- |
-| `php artisan fga:check user:alice can_read document:123` | Check one permission. |
-| `php artisan fga:explain user:alice can_read document:123` | Explain a decision (`--json` for the wire trace). |
-| `php artisan fga:list-objects user:alice can_read document` | List accessible object IDs. |
-| `php artisan fga:list-subjects document:123 can_read user` | List subjects with access. |
-
-## Testing
-
-Swap the checker for the in-memory fake:
-
-```php
-use Fga\Laravel\Facades\Fga;
-
-Fga::fake()->allow($user->fgaObject(), 'can_read', $document->fgaObject());
-
-$this->assertTrue(Fga::check($user, 'can_read', $document));
-```
-
-The fake defaults to deny and records checks. `assertChecked()` and
-`assertCheckCount()` are available.
+The driver must implement `Fga\Evaluator`. Add any optional capability contracts
+(`SubjectSearcher`, `ResourceSearcher`, `ActionSearcher`, `Explainer`, `Expander`,
+`AccessFilter`) that the backend supports.
 
 ## License
 

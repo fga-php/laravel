@@ -11,7 +11,7 @@
         "laravel"
     ],
     "require": {
-        "fga-php/fga": "^0.2.0",
+        "fga-php/fga": "^0.3.0",
         "illuminate/config": "^12.0 || ^13.0",
         "illuminate/console": "^12.0 || ^13.0",
         "illuminate/contracts": "^12.0 || ^13.0",
@@ -65,7 +65,7 @@
             ]
         },
         "branch-alias": {
-            "dev-main": "0.1.x-dev"
+            "dev-main": "0.2.x-dev"
         }
     },
     "config": {

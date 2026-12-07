@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Fga\Laravel\Commands;
 
-use Fga\Laravel\Facades\Fga;
+use Fga;
+use Fga\Laravel\Facades\Fga as FgaFacade;
 use Fga\Laravel\Presentation;
-use Fga\ObjectRef;
 use Illuminate\Console\Command;
 use InvalidArgumentException;
 use Override;
@@ -22,8 +22,8 @@ final class ExplainCommand extends Command
     #[Override]
     protected $signature = 'fga:explain
         {subject : type:id}
-        {relation}
-        {object : type:id}
+        {action}
+        {resource : type:id}
         {--max-nodes= : cap the trace nodes}
         {--json : print the raw wire-format trace}';
 
@@ -33,28 +33,28 @@ final class ExplainCommand extends Command
     public function handle(): int
     {
         $subjectArgument = $this->argument('subject');
-        $objectArgument = $this->argument('object');
+        $resourceArgument = $this->argument('resource');
 
-        if (!is_string($subjectArgument) || !is_string($objectArgument)) {
+        if (!is_string($subjectArgument) || !is_string($resourceArgument)) {
             return self::FAILURE;
         }
 
         try {
-            $subject = ObjectRef\parse($subjectArgument);
-            $object = ObjectRef\parse($objectArgument);
+            $subject = Fga\Subject\parse($subjectArgument);
+            $resource = Fga\Resource\parse($resourceArgument);
         } catch (InvalidArgumentException $exception) {
             $this->components->error($exception->getMessage());
 
             return self::FAILURE;
         }
 
-        $relation = $this->argument('relation');
-        if (!is_string($relation)) {
+        $action = $this->argument('action');
+        if (!is_string($action)) {
             return self::FAILURE;
         }
 
         $maxNodes = $this->option('max-nodes');
-        $trace = Fga::explain($subject, $relation, $object, is_numeric($maxNodes) ? (int) $maxNodes : null);
+        $trace = FgaFacade::explain($subject, $action, $resource, is_numeric($maxNodes) ? (int) $maxNodes : null);
 
         $this->line($this->option('json') ? Presentation\json($trace) : Presentation\render($trace));
 

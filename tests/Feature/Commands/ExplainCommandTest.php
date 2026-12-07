@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Fga\Laravel\Tests\Feature\Commands;
 
-use Fga\Laravel\Facades\Fga;
-use Fga\ObjectRef;
+use Fga;
+use Fga\Laravel\Facades\Fga as FgaFacade;
 use Fga\Trace\Trace;
 use Fga\Trace\TraceNode;
 
@@ -13,12 +13,12 @@ final class ExplainCommandTest extends CommandTestCase
 {
     public function testItRendersATrace(): void
     {
-        $alice = ObjectRef\of('user', 'alice');
-        $document = ObjectRef\of('document', 'doc-1');
+        $alice = Fga\Subject\of('user', 'alice');
+        $document = Fga\Resource\of('document', 'doc-1');
 
-        Fga::fake()->willExplain(
+        FgaFacade::fake()->willExplain(
             $alice,
-            'can_read',
+            Fga\Action\of('can_read'),
             $document,
             new Trace(
                 'document:doc-1',
@@ -34,8 +34,8 @@ final class ExplainCommandTest extends CommandTestCase
         $this
             ->artisan('fga:explain', [
                 'subject' => 'user:alice',
-                'relation' => 'can_read',
-                'object' => 'document:doc-1',
+                'action' => 'can_read',
+                'resource' => 'document:doc-1',
             ])
             ->expectsOutputToContain('direct grant')
             ->assertSuccessful();
@@ -43,12 +43,12 @@ final class ExplainCommandTest extends CommandTestCase
 
     public function testItPrintsJson(): void
     {
-        $alice = ObjectRef\of('user', 'alice');
-        $document = ObjectRef\of('document', 'doc-1');
+        $alice = Fga\Subject\of('user', 'alice');
+        $document = Fga\Resource\of('document', 'doc-1');
 
-        Fga::fake()->willExplain(
+        FgaFacade::fake()->willExplain(
             $alice,
-            'can_read',
+            Fga\Action\of('can_read'),
             $document,
             new Trace('document:doc-1', 'can_read', 'user:alice', true),
         );
@@ -56,8 +56,8 @@ final class ExplainCommandTest extends CommandTestCase
         $this
             ->artisan('fga:explain', [
                 'subject' => 'user:alice',
-                'relation' => 'can_read',
-                'object' => 'document:doc-1',
+                'action' => 'can_read',
+                'resource' => 'document:doc-1',
                 '--json' => true,
             ])
             ->expectsOutputToContain('"object": "document:doc-1"')
@@ -68,8 +68,8 @@ final class ExplainCommandTest extends CommandTestCase
     {
         $this->artisan('fga:explain', [
             'subject' => 'invalid',
-            'relation' => 'can_read',
-            'object' => 'document:doc-1',
+            'action' => 'can_read',
+            'resource' => 'document:doc-1',
         ])->assertFailed();
     }
 }

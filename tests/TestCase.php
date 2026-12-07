@@ -6,7 +6,7 @@ namespace Fga\Laravel\Tests;
 
 use Fga\Laravel\FgaManager;
 use Fga\Laravel\FgaServiceProvider;
-use Fga\Testing\FakeChecker;
+use Fga\Testing\FakeEvaluator;
 use Orchestra\Testbench\TestCase as OrchestraTestCase;
 use Override;
 
@@ -33,7 +33,7 @@ abstract class TestCase extends OrchestraTestCase
         $app['config']->set('fga.subject_type', 'user');
 
         $app->resolving(FgaManager::class, static function (FgaManager $manager): void {
-            $manager->extend('testing', static fn(): FakeChecker => new FakeChecker());
+            $manager->extend('testing', static fn(): FakeEvaluator => new FakeEvaluator());
         });
     }
 }

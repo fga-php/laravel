@@ -4,23 +4,23 @@ declare(strict_types=1);
 
 namespace Fga\Laravel\Tests\Feature\Commands;
 
-use Fga\Laravel\Facades\Fga;
-use Fga\ObjectRef;
+use Fga;
+use Fga\Laravel\Facades\Fga as FgaFacade;
 
 final class CheckCommandTest extends CommandTestCase
 {
     public function testItReportsAnAllowedPermission(): void
     {
-        $alice = ObjectRef\of('user', 'alice');
-        $document = ObjectRef\of('document', 'doc-1');
+        $alice = Fga\Subject\of('user', 'alice');
+        $document = Fga\Resource\of('document', 'doc-1');
 
-        Fga::fake()->allow($alice, 'can_read', $document);
+        FgaFacade::fake()->allow($alice, Fga\Action\of('can_read'), $document);
 
         $this
             ->artisan('fga:check', [
                 'subject' => 'user:alice',
-                'relation' => 'can_read',
-                'object' => 'document:doc-1',
+                'action' => 'can_read',
+                'resource' => 'document:doc-1',
             ])
             ->expectsOutputToContain('✓')
             ->assertSuccessful();
@@ -28,13 +28,13 @@ final class CheckCommandTest extends CommandTestCase
 
     public function testItReportsADeniedPermission(): void
     {
-        Fga::fake();
+        FgaFacade::fake();
 
         $this
             ->artisan('fga:check', [
                 'subject' => 'user:alice',
-                'relation' => 'can_read',
-                'object' => 'document:doc-1',
+                'action' => 'can_read',
+                'resource' => 'document:doc-1',
             ])
             ->expectsOutputToContain('✗')
             ->assertFailed();
@@ -44,8 +44,8 @@ final class CheckCommandTest extends CommandTestCase
     {
         $this->artisan('fga:check', [
             'subject' => 'invalid',
-            'relation' => 'can_read',
-            'object' => 'document:doc-1',
+            'action' => 'can_read',
+            'resource' => 'document:doc-1',
         ])->assertFailed();
     }
 }
