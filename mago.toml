@@ -1,0 +1,130 @@
+php-version = "8.5"
+
+[source]
+paths = ["src", "tests"]
+includes = ["vendor"]
+excludes = ["var", ".composer-cache"]
+
+[formatter]
+preset = "default"
+
+[linter]
+integrations = ["php-unit"]
+
+[linter.rules]
+ambiguous-function-call = { enabled = true }
+ambiguous-constant-access = { enabled = true }
+no-fully-qualified-global-function = { enabled = true, namespaced = true }
+no-fully-qualified-global-constant = { enabled = true }
+no-fully-qualified-global-class-like = { enabled = true }
+no-redundant-use = { enabled = true }
+single-class-per-file = { enabled = true }
+excessive-parameter-list = { threshold = 9 }
+excessive-nesting = { threshold = 5 }
+cyclomatic-complexity = { threshold = 48 }
+too-many-methods = { enabled = false }
+literal-named-argument = { enabled = false }
+halstead = { enabled = false }
+assertion-style = { exclude = ["tests/"] }
+no-literal-password = { exclude = ["tests/"] }
+
+[analyzer]
+plugins = ["psl"]
+strict-list-index-checks = true
+find-unused-parameters = true
+find-unused-expressions = true
+find-unused-definitions = true
+check-missing-type-hints = true
+trust-existence-checks = false
+excludes = ["tests/"]
+ignore = [
+    "mixed-assignment",
+    "redundant-type-comparison",
+    "impossible-condition",
+]
+
+[guard]
+mode = "default"
+
+[[guard.structural.rules]]
+on = "Fga\\Laravel\\Exceptions\\**"
+target = "class"
+must-be-final = true
+must-implement = "Fga\\Exception\\FgaException"
+reason = "Laravel exceptions are final and implement the FGA marker interface."
+
+[[guard.structural.rules]]
+on = "Fga\\Laravel\\Facades\\**"
+target = "class"
+must-be-final = true
+reason = "Facades are final."
+
+[[guard.structural.rules]]
+on = "Fga\\Laravel\\Commands\\**"
+target = "class"
+must-be-final = true
+must-be-named = "*Command"
+must-extend = "Illuminate\\Console\\Command"
+reason = "Commands are final and named *Command."
+
+[[guard.structural.rules]]
+on = "Fga\\Laravel\\Concerns\\**"
+must-be = ["trait"]
+reason = "Concerns contains traits only."
+
+[[guard.structural.rules]]
+on = "Fga\\Laravel\\Policies\\**"
+not-on = "Fga\\Laravel\\Policies\\FgaPolicy"
+target = "class"
+must-be-final = true
+must-extend = "Fga\\Laravel\\Policies\\FgaPolicy"
+reason = "Application policies extend the FGA policy base."
+
+[[guard.structural.rules]]
+on = "Fga\\Laravel\\Policies\\FgaPolicy"
+target = "class"
+must-be-abstract = true
+reason = "The FGA policy base is abstract."
+
+[[guard.structural.rules]]
+on = "Fga\\Laravel\\FgaServiceProvider"
+target = "class"
+must-be-final = true
+must-extend = "Illuminate\\Support\\ServiceProvider"
+reason = "The service provider is final."
+
+[[guard.structural.rules]]
+on = "Fga\\Laravel\\FgaManager"
+target = "class"
+must-be-final = true
+reason = "The FGA manager is final."
+
+[guard.perimeter]
+layering = ["Fga", "Fga\\Laravel"]
+layering-reason = "The Laravel integration may depend on the FGA package, never the reverse."
+
+[[guard.perimeter.rules]]
+namespace = "Fga\\Laravel\\"
+permit = [
+    "@self",
+    "@native",
+    "Fga\\**",
+    "Psl\\**",
+    "Illuminate\\**",
+    "PHPUnit\\**",
+    "config_path",
+    "base_path",
+    "app",
+    "config",
+    "class_basename",
+]
+reason = "The Laravel integration bridges FGA and Laravel."
+
+[[guard.perimeter.rules]]
+namespace = "Fga\\Laravel\\Tests\\"
+permit = ["@all"]
+
+[[guard.perimeter.restrictions]]
+dependency = "PHPUnit\\**"
+allow-from = ["Fga\\Laravel\\Tests\\"]
+reason = "PHPUnit is only allowed in tests."

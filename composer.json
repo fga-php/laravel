@@ -1,0 +1,79 @@
+{
+    "name": "fga-php/laravel",
+    "description": "Laravel integration for fine-grained authorization drivers.",
+    "type": "library",
+    "license": "MIT",
+    "keywords": [
+        "fga",
+        "authorization",
+        "openfga",
+        "zanzibar",
+        "laravel"
+    ],
+    "require": {
+        "fga-php/fga": "^0.2.0",
+        "illuminate/config": "^12.0 || ^13.0",
+        "illuminate/console": "^12.0 || ^13.0",
+        "illuminate/contracts": "^12.0 || ^13.0",
+        "illuminate/database": "^12.0 || ^13.0",
+        "illuminate/support": "^12.0 || ^13.0",
+        "php": "~8.5.0 || ~8.6.0"
+    },
+    "require-dev": {
+        "carthage-software/mago": "1.61.0",
+        "orchestra/testbench": "^10.0 || ^11.0",
+        "phpunit/phpunit": "^12.0 || ^13.0",
+        "rector/rector": "2.9.2"
+    },
+    "autoload": {
+        "psr-4": {
+            "Fga\\Laravel\\": "src/"
+        },
+        "files": [
+            "src/bootstrap.php"
+        ]
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Fga\\Laravel\\Tests\\": "tests/"
+        }
+    },
+    "scripts": {
+        "test": "phpunit",
+        "fmt": "mago fmt",
+        "fmt:check": "mago fmt --check",
+        "lint": "mago lint --minimum-fail-level warning",
+        "analyze": "mago analyze --minimum-fail-level warning",
+        "guard": "mago guard",
+        "rector": "rector process --dry-run --no-progress-bar",
+        "rector:fix": "rector process --no-progress-bar",
+        "validate": "composer validate --strict",
+        "qa": [
+            "@validate",
+            "@fmt:check",
+            "@lint",
+            "@analyze",
+            "@guard",
+            "@rector",
+            "@test"
+        ]
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "Fga\\Laravel\\FgaServiceProvider"
+            ]
+        },
+        "branch-alias": {
+            "dev-main": "0.1.x-dev"
+        }
+    },
+    "config": {
+        "allow-plugins": {
+            "carthage-software/mago": true
+        },
+        "sort-packages": true
+    },
+    "minimum-stability": "stable",
+    "prefer-stable": true
+}

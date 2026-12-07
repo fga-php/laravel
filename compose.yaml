@@ -1,0 +1,34 @@
+name: fga-php-laravel
+
+services:
+  php:
+    image: fga-php-laravel-qa:${PHP_VERSION:-8.5}-pcov${INSTALL_PCOV:-0}
+    build:
+      context: .
+      dockerfile: docker/php/Dockerfile
+      args:
+        PHP_VERSION: ${PHP_VERSION:-8.5}
+        INSTALL_PCOV: ${INSTALL_PCOV:-0}
+    user: "${DOCKER_UID:-1000}:${DOCKER_GID:-1000}"
+    working_dir: /app
+    init: true
+    volumes:
+      - .:/app
+      - composer-cache:/tmp/composer
+    environment:
+      COMPOSER_ALLOW_SUPERUSER: "1"
+      GITHUB_TOKEN: ${GITHUB_TOKEN:-}
+
+  dev:
+    extends: php
+    build:
+      context: .
+      dockerfile: docker/php/Dockerfile
+      args:
+        PHP_VERSION: ${PHP_VERSION:-8.5}
+        INSTALL_PCOV: "1"
+    image: fga-php-laravel-qa:${PHP_VERSION:-8.5}-pcov1
+    command: sleep infinity
+
+volumes:
+  composer-cache:
