@@ -49,11 +49,14 @@ final class FgaManager extends Manager
 {
     private ?EntityResolver $entities = null;
 
+    /**
+     * @return non-empty-string
+     */
     public function getDefaultDriver(): string
     {
         $driver = $this->config->get('fga.default', 'melange');
 
-        return is_string($driver) ? $driver : 'melange';
+        return is_string($driver) && $driver !== '' ? $driver : 'melange';
     }
 
     public function driver($driver = null): Evaluator

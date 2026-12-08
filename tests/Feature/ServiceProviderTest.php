@@ -46,6 +46,13 @@ final class ServiceProviderTest extends TestCase
         self::assertInstanceOf(FakeEvaluator::class, Fga::driver());
     }
 
+    public function testItFallsBackWhenTheDefaultDriverIsEmpty(): void
+    {
+        $this->app['config']->set('fga.default', '');
+
+        self::assertSame('melange', Fga::getDefaultDriver());
+    }
+
     public function testItResolvesADriverThroughItsDriverName(): void
     {
         $this->app['config']->set('fga.drivers.alias', ['driver' => 'testing']);

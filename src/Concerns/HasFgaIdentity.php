@@ -17,6 +17,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Psl\Type;
 
 use function app;
 use function class_basename;
@@ -39,14 +40,18 @@ trait HasFgaIdentity
         return Fga\Resource\of($this->fgaType(), (string) $this->getKey());
     }
 
+    /**
+     * @return non-empty-string
+     */
     public function fgaType(): string
     {
-        return Str::snake(class_basename($this));
+        return Type\non_empty_string()->assert(Str::snake(class_basename($this)));
     }
 
     /**
-     * @param Builder<Model> $query
-     * @return Builder<Model>
+     * @template TModel of Model
+     * @param Builder<TModel> $query
+     * @return Builder<TModel>
      */
     public function scopeAccessibleBy(
         Builder $query,

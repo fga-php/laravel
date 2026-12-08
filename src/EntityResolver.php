@@ -15,6 +15,7 @@ use Illuminate\Contracts\Config\Repository;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Str;
 use InvalidArgumentException;
+use Psl\Type;
 
 use function call_user_func;
 use function class_basename;
@@ -105,6 +106,9 @@ final readonly class EntityResolver
         return is_string($resourceType) ? Fga\Resource\type($resourceType) : $resourceType;
     }
 
+    /**
+     * @return non-empty-string
+     */
     private function modelType(Model $model): string
     {
         $resolver = [$model, 'fgaType'];
@@ -117,6 +121,6 @@ final readonly class EntityResolver
             }
         }
 
-        return Str::snake(class_basename($model));
+        return Type\non_empty_string()->assert(Str::snake(class_basename($model)));
     }
 }

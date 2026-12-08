@@ -8,6 +8,7 @@ use Fga;
 use Fga\Trace\Trace;
 use Fga\Trace\TraceNode;
 use JsonException;
+use Psl\Type;
 
 use function count;
 use function implode;
@@ -20,6 +21,8 @@ use const JSON_UNESCAPED_SLASHES;
 
 /**
  * Render an explain trace as an indented text tree.
+ *
+ * @return non-empty-string
  *
  * @api
  */
@@ -37,23 +40,25 @@ function render(Trace $trace): string
         namespace\node($trace->root, '', '', '', $lines);
     }
 
-    return implode("\n", $lines);
+    return Type\non_empty_string()->assert(implode("\n", $lines));
 }
 
 /**
  * Render an explain trace as pretty JSON.
+ *
+ * @return non-empty-string
  *
  * @api
  */
 function json(Trace $trace): string
 {
     try {
-        return json_encode(
+        return Type\non_empty_string()->assert(json_encode(
             Fga\Trace\to_array($trace),
             JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR,
-        );
+        ));
     } catch (JsonException $exception) {
-        return '{"error":"' . $exception->getMessage() . '"}';
+        return Type\non_empty_string()->assert('{"error":"' . $exception->getMessage() . '"}');
     }
 }
 

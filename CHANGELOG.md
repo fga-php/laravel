@@ -4,6 +4,12 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+### Changed
+
+- Refined PHPDoc return types for entity type resolution and presentation output.
+- Preserved the concrete model type through `HasFgaIdentity::accessibleBy()` with a generic
+  query builder type.
+
 ## [0.2.0] - 2026-12-07
 
 ### Changed

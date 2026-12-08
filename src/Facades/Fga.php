@@ -31,7 +31,7 @@ use Override;
 
 /**
  * @method static Evaluator driver(string|null $driver = null)
- * @method static string getDefaultDriver()
+ * @method static non-empty-string getDefaultDriver()
  * @method static FgaManager extend(string $driver, \Closure $callback)
  * @method static Decision evaluate(Authenticatable|Model|Subject|string $subject, Action|string $action, Model|Resource|string|null $resource, array<string, mixed> $context = [], ?RequestOptions $options = null)
  * @method static bool allows(Authenticatable|Model|Subject|string $subject, Action|string $action, Model|Resource|string|null $resource, array<string, mixed> $context = [], ?RequestOptions $options = null)
