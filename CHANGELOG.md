@@ -4,6 +4,8 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-08
+
 ### Changed
 
 - Refined PHPDoc return types for entity type resolution and presentation output.
