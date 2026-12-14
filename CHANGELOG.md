@@ -4,8 +4,11 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-14
+
 ### Changed
 
+- Require `fga-php/fga` `^0.4.0`.
 - Use `Fga\Evaluation\Batch\BatchSemantic` and `BatchResult` for `Fga::evaluateAll()`,
   and `Decision::$allowed` for boolean results from `fga-php/fga`.
 
