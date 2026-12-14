@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Fga\Laravel\Tests\Fixtures;
 
+use Fga\Evaluation\Batch\BatchRequest;
+use Fga\Evaluation\Batch\BatchResult;
 use Fga\Evaluation\Decision;
 use Fga\Evaluation\EvaluationRequest;
-use Fga\Evaluation\EvaluationsRequest;
-use Fga\Evaluation\EvaluationsResult;
 use Fga\Evaluator;
 use Fga\ResourceSearcher;
 use Fga\Search\ResourceSearchRequest;
@@ -30,9 +30,9 @@ final readonly class SearchOnlyEvaluator implements Evaluator, ResourceSearcher
 
     #[NoDiscard]
     #[Override]
-    public function evaluateAll(EvaluationsRequest $request): EvaluationsResult
+    public function evaluateAll(BatchRequest $request): BatchResult
     {
-        return new EvaluationsResult([]);
+        return new BatchResult([]);
     }
 
     #[Override]

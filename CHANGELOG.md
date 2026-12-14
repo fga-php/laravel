@@ -4,6 +4,11 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+### Changed
+
+- Use `Fga\Evaluation\Batch\BatchSemantic` and `BatchResult` for `Fga::evaluateAll()`,
+  and `Decision::$allowed` for boolean results from `fga-php/fga`.
+
 ## [0.2.1] - 2026-12-08
 
 ### Changed

@@ -6,10 +6,10 @@ namespace Fga\Laravel\Facades;
 
 use Fga\Access\AccessSet;
 use Fga\Action\Action;
+use Fga\Evaluation\Batch\BatchResult;
+use Fga\Evaluation\Batch\BatchSemantic;
 use Fga\Evaluation\Decision;
 use Fga\Evaluation\Evaluation;
-use Fga\Evaluation\EvaluationsResult;
-use Fga\Evaluation\EvaluationsSemantic;
 use Fga\Evaluator;
 use Fga\Laravel\FgaManager;
 use Fga\Options\RequestOptions;
@@ -36,7 +36,7 @@ use Override;
  * @method static Decision evaluate(Authenticatable|Model|Subject|string $subject, Action|string $action, Model|Resource|string|null $resource, array<string, mixed> $context = [], ?RequestOptions $options = null)
  * @method static bool allows(Authenticatable|Model|Subject|string $subject, Action|string $action, Model|Resource|string|null $resource, array<string, mixed> $context = [], ?RequestOptions $options = null)
  * @method static Evaluation evaluation(Authenticatable|Model|Subject|string $subject, Action|string $action, Model|Resource|string $resource, array<string, mixed> $context = [])
- * @method static EvaluationsResult evaluateAll(list<Evaluation> $evaluations, ?RequestOptions $options = null, EvaluationsSemantic $semantic = EvaluationsSemantic::ExecuteAll)
+ * @method static BatchResult evaluateAll(list<Evaluation> $evaluations, ?RequestOptions $options = null, BatchSemantic $semantic = BatchSemantic::ExecuteAll)
  * @method static SubjectSearchResult searchSubjects(SubjectType|string $subjectType, Action|string $action, Model|Resource|string $resource, array<string, mixed> $context = [], ?RequestOptions $options = null, ?PageRequest $page = null)
  * @method static ResourceSearchResult searchResources(Authenticatable|Model|Subject|string $subject, Action|string $action, ResourceType|string $resourceType, array<string, mixed> $context = [], ?RequestOptions $options = null, ?PageRequest $page = null)
  * @method static ActionSearchResult searchActions(Authenticatable|Model|Subject|string $subject, Model|Resource|string $resource, array<string, mixed> $context = [], ?RequestOptions $options = null, ?PageRequest $page = null)

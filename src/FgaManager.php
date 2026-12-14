@@ -9,10 +9,10 @@ use Fga\Access\AccessSet;
 use Fga\AccessFilter;
 use Fga\Action\Action;
 use Fga\ActionSearcher;
+use Fga\Evaluation\Batch\BatchResult;
+use Fga\Evaluation\Batch\BatchSemantic;
 use Fga\Evaluation\Decision;
 use Fga\Evaluation\Evaluation;
-use Fga\Evaluation\EvaluationsResult;
-use Fga\Evaluation\EvaluationsSemantic;
 use Fga\Evaluator;
 use Fga\Exception\UnsupportedOperation;
 use Fga\Expander;
@@ -105,7 +105,7 @@ final class FgaManager extends Manager
         array $context = [],
         ?RequestOptions $options = null,
     ): bool {
-        return $this->evaluate($subject, $action, $resource, $context, $options)->decision;
+        return $this->evaluate($subject, $action, $resource, $context, $options)->allowed;
     }
 
     /**
@@ -132,9 +132,9 @@ final class FgaManager extends Manager
     public function evaluateAll(
         array $evaluations,
         ?RequestOptions $options = null,
-        EvaluationsSemantic $semantic = EvaluationsSemantic::ExecuteAll,
-    ): EvaluationsResult {
-        return $this->driver()->evaluateAll(Fga\Evaluation\batch(
+        BatchSemantic $semantic = BatchSemantic::ExecuteAll,
+    ): BatchResult {
+        return $this->driver()->evaluateAll(Fga\Evaluation\Batch\request(
             $evaluations,
             $options ?? new RequestOptions(),
             $semantic,

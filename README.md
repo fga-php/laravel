@@ -104,7 +104,7 @@ $result = Fga::evaluateAll(
         Fga::evaluation($user, 'can_read', $document),
         Fga::evaluation($user, 'can_write', $document),
     ],
-    semantic: Fga\Evaluation\EvaluationsSemantic::DenyOnFirstDeny,
+    semantic: Fga\Evaluation\Batch\BatchSemantic::DenyOnFirstDeny,
 );
 ```
 
