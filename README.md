@@ -6,8 +6,7 @@ This package provides the backend-neutral Laravel layer:
 
 - a driver manager with `Fga::driver()`, `Fga::extend()`, and `Fga::fake()`;
 - `HasFgaIdentity` for Eloquent models;
-- an `FgaPolicy` base class;
-- config-driven gates;
+- zero-config Laravel gate interception for `@can`, `Gate::allows()`, and `$user->can()`;
 - generic Artisan commands for evaluations, explanations, and searches.
 
 Install a driver package for the actual authorization backend. For example,
@@ -44,9 +43,7 @@ return [
         // Driver packages merge their defaults here.
     ],
 
-    'gates' => [
-        'can_read' => 'can_read',
-    ],
+    'gate_interception' => true,
 
     'subject_type' => 'user',
 ];
@@ -151,27 +148,44 @@ With an evaluator that implements `Fga\AccessFilter`, the scope uses the driver'
 SQL pushdown. Otherwise, it falls back to `Fga\ResourceSearcher` and a `whereIn`
 query.
 
-### Policies
+### Laravel gates and Blade
+
+Gate checks without a matching policy method or explicit gate are delegated to
+FGA. The ability name is the FGA action, so no policy class or gate mapping is
+needed:
 
 ```php
-use Fga\Laravel\Policies\FgaPolicy;
+use Illuminate\Support\Facades\Gate;
 
-final class DocumentPolicy extends FgaPolicy
-{
-    public function view(User $user, Document $document): bool
-    {
-        return $this->allows($user, 'can_read', $document);
-    }
-}
+Gate::forUser($user)->allows('can_read', $document);
+$user->can('can_read', $document);
 ```
 
-### Gates
+```blade
+@can('can_read', $document)
+    <a href="{{ route('documents.show', $document) }}">Open</a>
+@endcan
+```
 
-Every entry in `fga.gates` registers a Laravel gate that delegates to the
-configured driver:
+Guests are evaluated as the wildcard subject for `fga.subject_type`
+(`user:*` by default), so wildcard grants act as public access. Explicit
+`Gate::define()` abilities and policy methods take precedence over FGA.
+Disable interception with `'gate_interception' => false` in `config/fga.php`.
+
+### Custom policies
+
+Write a plain Laravel policy when you need local rules on top of FGA:
 
 ```php
-Gate::forUser($user)->allows('can_read', $document);
+use Fga\Laravel\Facades\Fga;
+
+final class DocumentPolicy
+{
+    public function update(User $user, Document $document): bool
+    {
+        return $document->isDraft() && Fga::allows($user, 'can_write', $document);
+    }
+}
 ```
 
 ### Artisan commands

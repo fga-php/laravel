@@ -4,6 +4,22 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+### Added
+
+- Intercept Laravel gate checks and delegate them to the configured driver,
+  using the ability name as the FGA action. No policy classes or gate mappings
+  are required. Guests are evaluated as the wildcard subject for
+  `fga.subject_type` (`user:*`), so wildcard grants apply to public access.
+- Add the `gate_interception` configuration option, enabled by default, to
+  disable gate interception.
+
+### Removed
+
+- **Breaking:** remove `Fga\Laravel\Policies\FgaPolicy`; write a plain Laravel
+  policy calling `Fga::allows()` when you need custom logic.
+- **Breaking:** remove the `fga.gates` configuration option and config-driven
+  gate registration.
+
 ## [0.3.0] - 2026-12-14
 
 ### Changed

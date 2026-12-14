@@ -35,7 +35,7 @@ final class FakeTest extends TestCase
         self::assertTrue(FgaFacade::allows($alice, 'can_read', $document));
     }
 
-    public function testTheRegisteredGateUsesTheFakeEvaluator(): void
+    public function testGateInterceptionUsesTheFakeEvaluator(): void
     {
         $user = new User(['id' => 'alice']);
         $document = new Document(['id' => 'doc-1']);

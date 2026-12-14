@@ -19,7 +19,6 @@ use Fga\Laravel\Tests\TestCase;
 use Fga\ResourceSearcher;
 use Fga\SubjectSearcher;
 use Fga\Testing\FakeEvaluator;
-use Illuminate\Support\Facades\Gate;
 
 final class ServiceProviderTest extends TestCase
 {
@@ -91,11 +90,6 @@ final class ServiceProviderTest extends TestCase
         $this->expectException(UnsupportedOperation::class);
 
         $this->app->make(AccessFilter::class);
-    }
-
-    public function testItRegistersConfiguredGates(): void
-    {
-        self::assertTrue(Gate::has('can_read'));
     }
 
     public function testItPublishesTheConfiguration(): void

@@ -29,7 +29,6 @@ abstract class TestCase extends OrchestraTestCase
         ]);
         $app['config']->set('fga.default', 'testing');
         $app['config']->set('fga.drivers.testing', ['driver' => 'testing']);
-        $app['config']->set('fga.gates', ['can_read' => 'can_read']);
         $app['config']->set('fga.subject_type', 'user');
 
         $app->resolving(FgaManager::class, static function (FgaManager $manager): void {

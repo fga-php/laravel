@@ -4,29 +4,34 @@ declare(strict_types=1);
 
 namespace Fga\Laravel;
 
+use Fga;
 use Fga\AccessFilter;
 use Fga\ActionSearcher;
 use Fga\Evaluator;
 use Fga\Exception\UnsupportedOperation;
 use Fga\Expander;
 use Fga\Explainer;
+use Fga\Resource\Resource;
 use Fga\ResourceSearcher;
 use Fga\SubjectSearcher;
 use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Contracts\Config\Repository;
 use Illuminate\Contracts\Foundation\Application;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Support\Str;
+use InvalidArgumentException;
 use Override;
 
-use function app;
 use function config_path;
-use function is_array;
+use function is_callable;
 use function is_string;
+use function str_contains;
 
 /**
- * Registers the FGA driver manager, default evaluator bindings, gates, and
- * the generic Artisan commands.
+ * Registers the FGA driver manager, default evaluator bindings, gate
+ * interception, and the generic Artisan commands.
  */
 final class FgaServiceProvider extends ServiceProvider
 {
@@ -56,7 +61,7 @@ final class FgaServiceProvider extends ServiceProvider
             __DIR__ . '/../config/fga.php' => config_path('fga.php'),
         ], 'fga-config');
 
-        $this->registerGates();
+        $this->registerGateInterception();
 
         if ($this->app->runningInConsole()) {
             $this->commands([
@@ -84,22 +89,75 @@ final class FgaServiceProvider extends ServiceProvider
         });
     }
 
-    private function registerGates(): void
+    private function registerGateInterception(): void
     {
-        $gates = $this->app->make(Repository::class)->get('fga.gates', []);
-
-        if (!is_array($gates)) {
+        if ($this->app->make(Repository::class)->get('fga.gate_interception', true) === false) {
             return;
         }
 
-        foreach ($gates as $ability => $action) {
-            if (!is_string($ability) || !is_string($action)) {
-                continue;
+        Gate::before(function (?Authenticatable $user, string $ability, array $arguments): ?bool {
+            if (Gate::has($ability)) {
+                return null;
             }
 
-            Gate::define($ability, static fn(Authenticatable $user, mixed $model = null): bool => app(
-                FgaManager::class,
-            )->allows($user, $action, $model));
+            $resource = $this->resolveResource($arguments[0] ?? null, $ability);
+
+            if ($resource === null) {
+                return null;
+            }
+
+            $subject = $user ?? Fga\Subject\wildcard($this->subjectType());
+
+            return $this->app->make(FgaManager::class)->allows($subject, $ability, $resource) ? true : null;
+        });
+    }
+
+    private function resolveResource(mixed $resource, string $ability): Model|Resource|null
+    {
+        if ($resource instanceof Model) {
+            if (
+                $resource->getKey() === null
+                || $resource->getKey() === ''
+                || $this->policyHandles($resource, $ability)
+            ) {
+                return null;
+            }
+
+            return $resource;
         }
+
+        if ($resource instanceof Resource) {
+            return $resource;
+        }
+
+        if (!is_string($resource)) {
+            return null;
+        }
+
+        try {
+            return Fga\Resource\parse($resource);
+        } catch (InvalidArgumentException) {
+            return null;
+        }
+    }
+
+    private function policyHandles(Model $model, string $ability): bool
+    {
+        $policy = Gate::getPolicyFor($model);
+
+        if ($policy === null) {
+            return false;
+        }
+
+        $method = str_contains($ability, '-') ? Str::camel($ability) : $ability;
+
+        return is_callable([$policy, $method]);
+    }
+
+    private function subjectType(): string
+    {
+        $type = $this->app->make(Repository::class)->get('fga.subject_type', 'user');
+
+        return is_string($type) && $type !== '' ? $type : 'user';
     }
 }

@@ -73,20 +73,6 @@ must-be = ["trait"]
 reason = "Concerns contains traits only."
 
 [[guard.structural.rules]]
-on = "Fga\\Laravel\\Policies\\**"
-not-on = "Fga\\Laravel\\Policies\\FgaPolicy"
-target = "class"
-must-be-final = true
-must-extend = "Fga\\Laravel\\Policies\\FgaPolicy"
-reason = "Application policies extend the FGA policy base."
-
-[[guard.structural.rules]]
-on = "Fga\\Laravel\\Policies\\FgaPolicy"
-target = "class"
-must-be-abstract = true
-reason = "The FGA policy base is abstract."
-
-[[guard.structural.rules]]
 on = "Fga\\Laravel\\FgaServiceProvider"
 target = "class"
 must-be-final = true

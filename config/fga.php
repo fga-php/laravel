@@ -16,14 +16,14 @@ return [
     'drivers' => [],
 
     /*
-     | Gate abilities mapped to FGA actions. For example:
-     | 'can_read' => 'can_read' makes `@can('can_read', $document)` work.
+     | Intercept Laravel gate checks that no policy or explicit gate handles
+     | and delegate them to FGA. The ability name is used as the FGA action.
      */
-    'gates' => [],
+    'gate_interception' => true,
 
     /*
      | The subject type used for authenticated users that do not use the
-     | HasFgaIdentity trait.
+     | HasFgaIdentity trait, and for guests (evaluated as `type:*`).
      */
     'subject_type' => 'user',
 ];

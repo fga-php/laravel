@@ -4,12 +4,15 @@ declare(strict_types=1);
 
 namespace Fga\Laravel\Tests\Fixtures;
 
-use Fga\Laravel\Policies\FgaPolicy;
-
-final class DocumentPolicy extends FgaPolicy
+final class DocumentPolicy
 {
-    public function view(User $user, Document $document): bool
+    public function can_read(User $user, Document $document): bool
     {
-        return $this->allows($user, 'can_read', $document);
+        return false;
+    }
+
+    public function can_write(User $user, Document $document): bool
+    {
+        return true;
     }
 }
